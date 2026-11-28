@@ -1330,6 +1330,10 @@ impl X11Wm {
             self.conn
                 .set_selection_owner(x11rb::NONE, selection.atom, selection.timestamp)?;
         }
+        // Unflushed, the ownership change can sit buffered indefinitely:
+        // a ConvertSelection on an unowned selection sends the WM nothing
+        // that would trigger a later flush.
+        self.conn.flush()?;
 
         Ok(())
     }
