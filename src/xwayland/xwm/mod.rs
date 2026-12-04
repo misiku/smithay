@@ -1411,6 +1411,23 @@ impl X11Wm {
         Ok(())
     }
 
+    /// Replaces the root window's RESOURCE_MANAGER property, the X
+    /// resource database read by Xft, xterm, Qt and Chromium.
+    pub fn set_resource_manager(
+        &mut self,
+        resources: &str,
+    ) -> Result<(), ConnectionError> {
+        self.conn.change_property8(
+            PropMode::REPLACE,
+            self.screen.root,
+            AtomEnum::RESOURCE_MANAGER,
+            AtomEnum::STRING,
+            resources.as_bytes(),
+        )?;
+        self.conn.flush()?;
+        Ok(())
+    }
+
     /// Gets the current primary output as advertised by xrandr
     pub fn get_randr_primary_output(&self) -> Result<Option<String>, ReplyError> {
         let current_primary = self
